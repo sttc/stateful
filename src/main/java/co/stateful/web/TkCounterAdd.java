@@ -8,6 +8,7 @@ import co.stateful.spi.Base;
 import co.stateful.spi.Counters;
 import com.google.common.collect.Iterables;
 import java.io.IOException;
+import java.util.Iterator;
 import org.takes.Request;
 import org.takes.Response;
 import org.takes.Take;
@@ -44,7 +45,14 @@ public final class TkCounterAdd implements Take {
 
     @Override
     public Response act(final Request req) throws IOException {
-        final String name = new RqFormBase(req).param("name").iterator().next();
+        final Iterator<String> names = new RqFormBase(req).param("name").iterator();
+        if (!names.hasNext()) {
+            throw new RsForward(
+                new RsFlash("name can't be empty"),
+                "/counters"
+            );
+        }
+        final String name = names.next();
         if (!name.matches("[0-9a-zA-Z\\-]{1,32}")) {
             throw new RsForward(
                 new RsFlash("1-32 letters, numbers or dashes"),

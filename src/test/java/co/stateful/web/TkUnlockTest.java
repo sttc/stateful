@@ -156,4 +156,22 @@ final class TkUnlockTest {
             );
         }
     }
+
+    @Test
+    void forwardsOnMissingName() {
+        Assertions.assertThrows(
+            RsForward.class,
+            () -> new TkUnlock(new FkBase()).act(
+                new RqAuth(
+                    new RqFake(
+                        RqMethod.GET,
+                        "/k/unlock"
+                    ),
+                    "urn:test:6",
+                    "Üsér"
+                )
+            ),
+            "TkUnlock did not forward on missing lock name"
+        );
+    }
 }
