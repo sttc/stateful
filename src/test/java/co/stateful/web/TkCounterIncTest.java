@@ -98,4 +98,27 @@ final class TkCounterIncTest {
             );
         }
     }
+
+    @Test
+    void rejectsMissingValue() throws Exception {
+        try {
+            new TkCounterInc(new FkBase(), "test").act(
+                new RqAuth(
+                    new RqFake(
+                        "POST",
+                        "/c/test/inc"
+                    ),
+                    "urn:test:4",
+                    "Námé"
+                )
+            );
+            throw new AssertionError("HttpException expected");
+        } catch (final HttpException ex) {
+            MatcherAssert.assertThat(
+                "TkCounterInc did not return 400 status on missing value",
+                ex.code(),
+                Matchers.equalTo(HttpURLConnection.HTTP_BAD_REQUEST)
+            );
+        }
+    }
 }
