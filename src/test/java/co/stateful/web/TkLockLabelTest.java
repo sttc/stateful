@@ -7,10 +7,12 @@ package co.stateful.web;
 import co.stateful.fake.FkBase;
 import co.stateful.fake.RqAuth;
 import com.jcabi.urn.URN;
+import java.net.HttpURLConnection;
 import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.takes.HttpException;
 import org.takes.rq.RqFake;
 import org.takes.rs.RsPrint;
 
@@ -91,5 +93,28 @@ final class TkLockLabelTest {
             ).asString(),
             Matchers.equalTo("αβγδε-日本語")
         );
+    }
+
+    @Test
+    void rejectsMissingName() throws Exception {
+        try {
+            new TkLockLabel(new FkBase()).act(
+                new RqAuth(
+                    new RqFake(
+                        "GET",
+                        "/k/label"
+                    ),
+                    "urn:test:4",
+                    "Námé"
+                )
+            );
+            throw new AssertionError("HttpException expected");
+        } catch (final HttpException ex) {
+            MatcherAssert.assertThat(
+                "TkLockLabel did not return 400 on missing lock name",
+                ex.code(),
+                Matchers.equalTo(HttpURLConnection.HTTP_BAD_REQUEST)
+            );
+        }
     }
 }

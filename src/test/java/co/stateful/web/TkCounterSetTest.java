@@ -118,4 +118,27 @@ final class TkCounterSetTest {
             );
         }
     }
+
+    @Test
+    void rejectsMissingValue() throws Exception {
+        try {
+            new TkCounterSet(new FkBase(), "test").act(
+                new RqAuth(
+                    new RqFake(
+                        "PUT",
+                        "/c/test/set"
+                    ),
+                    "urn:test:5",
+                    "Üsér"
+                )
+            );
+            throw new AssertionError("HttpException expected");
+        } catch (final HttpException ex) {
+            MatcherAssert.assertThat(
+                "TkCounterSet did not return 400 on missing value",
+                ex.code(),
+                Matchers.equalTo(HttpURLConnection.HTTP_BAD_REQUEST)
+            );
+        }
+    }
 }
