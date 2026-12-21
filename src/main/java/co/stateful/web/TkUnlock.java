@@ -46,7 +46,14 @@ public final class TkUnlock implements Take {
     @Override
     public Response act(final Request req) throws IOException {
         final RqHref.Base href = new RqHref.Base(req);
-        final String name = href.href().param("name").iterator().next();
+        final Iterator<String> names = href.href().param("name").iterator();
+        if (!names.hasNext()) {
+            throw new RsForward(
+                new RsFlash("name can't be empty"),
+                "/k"
+            );
+        }
+        final String name = names.next();
         final Iterator<String> labels = href.href().param("label").iterator();
         final RqUser user = new RqUser(req, this.base);
         if (labels.hasNext()) {
