@@ -6,6 +6,9 @@ package co.stateful.web;
 
 import co.stateful.spi.Base;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.util.Iterator;
+import org.takes.HttpException;
 import org.takes.Request;
 import org.takes.Response;
 import org.takes.Take;
@@ -41,10 +44,16 @@ public final class TkLockLabel implements Take {
 
     @Override
     public Response act(final Request req) throws IOException {
+        final Iterator<String> names =
+            new RqHref.Base(req).href().param("name").iterator();
+        if (!names.hasNext()) {
+            throw new HttpException(
+                HttpURLConnection.HTTP_BAD_REQUEST,
+                "name parameter is missing"
+            );
+        }
         return new RsText(
-            new RqUser(req, this.base).user().locks().label(
-                new RqHref.Base(req).href().param("name").iterator().next()
-            )
+            new RqUser(req, this.base).user().locks().label(names.next())
         );
     }
 }

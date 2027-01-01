@@ -95,4 +95,29 @@ final class TkCounterAddTest {
             "TkCounterAdd did not reject too long counter name"
         );
     }
+
+    @Test
+    void rejectsMissingName() {
+        Assertions.assertThrows(
+            RsForward.class,
+            () -> new TkCounterAdd(new FkBase()).act(
+                new RqAuth(
+                    new RqWithBody(
+                        new RqFake(
+                            Arrays.asList(
+                                "POST / HTTP/1.1",
+                                "Host: localhost",
+                                "Content-Type: application/x-www-form-urlencoded"
+                            ),
+                            ""
+                        ),
+                        "other=value"
+                    ),
+                    "urn:test:4",
+                    "Námé"
+                )
+            ),
+            "TkCounterAdd did not forward on missing counter name"
+        );
+    }
 }
